@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>INGO &amp; Master's Tracker</title>
+<meta name="claude:search" content="A checklist tracker with five sections: field and agronomy, tech and GIS, projects and donors, thinking and people, and Master's research ideas. Tick items off, search, filter by category, add, edit, move or delete items, and back up to JSON. Calm stone and sage page made for phones, with a dark mode.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<script>try{document.documentElement.dataset.mode=JSON.parse(localStorage.ingo_tracker_ui||'{}').mode==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.mode='light'}</script>
+<style>
+html[data-mode]{color-scheme:light;--bg:#f1eee7;--card:#fbf9f4;--ink:#2b3538;--soft:#566264;--line:#d9d5ca;--band:#d5dfd0;--bandline:#bccab7;--sage:#3d6450;--onsage:#fff;--track:#bdcab8;--mark:#f3dfa0;--bad:#98402f}
+html[data-mode=dark]{color-scheme:dark;--bg:#191d1c;--card:#232927;--ink:#dfe3dc;--soft:#a3aea7;--line:#38403c;--band:#26322c;--bandline:#3a4a41;--sage:#9cc3a8;--onsage:#15211a;--track:#42524a;--mark:#66571f;--bad:#eb9c8a}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;cursor:pointer;touch-action:manipulation}
+button.main{background:var(--sage);color:var(--onsage);border-color:var(--sage);font-weight:700}
+button.bad{color:var(--bad)}
+:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
+.wrap{max-width:860px;margin:auto;padding-inline:16px}
+.row{overflow-x:auto;display:flex;gap:8px;scrollbar-width:none}.row::-webkit-scrollbar{display:none}.row>*{flex:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--band);border-bottom:1px solid var(--bandline);padding-block:10px 8px}
+.top{display:flex;align-items:center;gap:10px}
+h1{font-size:20px;line-height:1.15;flex:1}
+#badge{font-size:13px;white-space:nowrap}#badge.err{color:var(--bad);font-weight:700}
+#all{font-size:14px;margin:6px 0 4px;display:flex;justify-content:space-between;gap:8px}
+#bar{display:flex;gap:3px;height:8px;margin-bottom:10px}
+#bar i,.prog{background:var(--track);border-radius:4px;overflow:hidden;display:block}
+#bar b,.prog b{display:block;height:100%;background:var(--sage);transition:width .25s}
+.acts{display:grid;grid-template-columns:repeat(3,auto) 44px;gap:8px;margin-bottom:8px}
+.acts button{padding:0 4px;font-size:14px;white-space:nowrap;border-color:var(--bandline)}
+.acts svg{display:block;margin:auto}
+#tabs{margin-inline:-16px;padding-inline:16px}
+#tabs button{border-radius:22px;background:none;border-color:var(--bandline)}
+#tabs button[aria-current=true]{background:var(--sage);color:var(--onsage);border-color:var(--sage);font-weight:700}
+#tabs small{font-size:13px;margin-left:6px}
+</style>
+<header><div class="wrap">
+  <div class="top"><h1>INGO &amp; Master's Tracker</h1><span id="badge" role="status">Saved</span></div>
+  <p id="all"></p><div id="bar" aria-hidden="true"></div>
+  <div class="acts"><button id="exp">Export JSON</button><button id="imp">Import JSON</button><button id="rst">Reset Tab</button><button id="mode" aria-label="Dark mode" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg></button></div>
+  <nav id="tabs" class="row" aria-label="Sections"></nav>
+</div></header>
+<style>
+main{padding-block:20px 110px}
+h2{font-size:24px;line-height:1.2;text-wrap:balance}
+.sec{display:flex;align-items:center;gap:12px;margin:10px 0 16px;font-size:15px;color:var(--soft)}.sec .prog{flex:1;height:10px}
+#q{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px}
+#q::placeholder{color:var(--soft);opacity:1}
+#chips{margin:10px -16px;padding-inline:16px}
+#chips button{border-radius:22px;font-size:15px}
+#chips button[aria-pressed=true]{border:2px solid var(--sage);font-weight:700}
+.view{display:flex;gap:8px;flex-wrap:wrap}.view button{background:none;border-color:transparent;color:var(--sage);text-decoration:underline;text-underline-offset:3px;padding:0 8px;margin-left:-8px;margin-right:12px}
+h3{font-size:17px;margin:22px 0 10px;display:flex;justify-content:space-between;gap:12px}h3 span{color:var(--soft);font-weight:400;white-space:nowrap}
+li{list-style:none;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;display:grid;grid-template-columns:52px minmax(0,1fr)}
+li label{display:flex;justify-content:center;padding-top:12px;min-height:52px;cursor:pointer}
+li input{appearance:none;-webkit-appearance:none;width:28px;height:28px;margin:0;border:2px solid var(--sage);border-radius:8px;cursor:pointer;background:none}
+li input:checked{background:var(--sage) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/24px no-repeat}
+html[data-mode=dark] li input:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%2315211a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.t{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;width:100%;min-height:52px;border:0;background:none;text-align:left;font-weight:700;font-size:17px;line-height:1.35;padding:14px 14px 12px 0;border-radius:14px}
+.t svg{flex:none;margin-top:4px;transition:transform .15s}.t[aria-expanded=true] svg{transform:rotate(180deg)}
+.done .t span{text-decoration:line-through;color:var(--soft);font-weight:400}
+.sub{padding:0 14px 4px 0}.sub p{margin-bottom:8px;overflow-wrap:anywhere}.done .sub p{color:var(--soft)}
+.sub a{color:inherit;text-underline-offset:3px}
+.ed{display:flex;gap:4px;margin-left:-10px}.ed button{border:0;background:none;padding:0 10px;color:var(--sage);font-size:15px}.ed button.bad{color:var(--bad)}
+mark{background:var(--mark);color:inherit;border-radius:3px}
+.none{padding:28px 0;color:var(--soft)}.none button{color:var(--ink);margin:10px 8px 0 0}
+#add{position:fixed;z-index:4;right:max(16px,calc(50vw - 430px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:30px;padding:0;box-shadow:0 3px 12px #0004}
+#add svg{display:block;margin:auto}
+#toast{position:fixed;z-index:6;left:16px;right:88px;bottom:calc(20px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 8px 6px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px}
+#toast button{background:none;border:0;font-weight:700;text-decoration:underline;color:inherit}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px}
+dialog::backdrop{background:#10181499}
+dialog h2{font-size:21px;margin-bottom:8px}dialog label{display:block;font-weight:700;margin-top:14px}dialog small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+dialog input:not([type=file]),dialog select,dialog textarea{display:block;width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;margin-top:4px}
+dialog input[type=file]{display:block;width:100%;margin-top:6px;min-height:44px}
+dialog label>*{font-weight:400}dialog textarea{resize:vertical}
+.end{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:18px}.stack{display:grid;gap:8px;margin-top:16px}.stack button{text-align:left;padding:10px 14px}.stack .end{margin-top:4px}.stack .end button{text-align:center}
+.warn{color:var(--bad);margin-top:10px}
+</style>
+<main class="wrap">
+  <h2 id="name"></h2>
+  <div class="sec"><div class="prog" id="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100"><b></b></div><span id="cnt"></span></div>
+  <input id="q" type="search" placeholder="Search titles, sublines, categories" aria-label="Search" autocomplete="off">
+  <div id="chips" class="row" role="group" aria-label="Filter by category"></div>
+  <div class="view"><button id="fold"></button><button id="hide"></button></div>
+  <div id="list"></div>
+</main>
+<button id="add" class="main" aria-label="Add Item" title="Add Item"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 4v18M4 13h18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+
+<dialog id="dEdit" aria-labelledby="eH"><form id="fEdit">
+  <h2 id="eH"></h2>
+  <label>Title<textarea id="eTitle" rows="2"></textarea></label>
+  <label>Section<select id="eTab"></select></label>
+  <label>Category<select id="eCat"></select></label>
+  <label id="eNewL">New category name<input id="eNew" autocomplete="off"></label>
+  <label>Sublines / proof<small>One per line. Start a line with “Goal:”, “What it does:”, “Mix:” or “Proof:” to get a bold label.</small><textarea id="eSubs" rows="7"></textarea></label>
+  <p class="warn" id="eWarn" role="alert" hidden></p>
+  <div class="end"><button type="button" data-close>Cancel</button><button class="main">Save item</button></div>
+</form></dialog>
+<dialog id="dReset" aria-labelledby="rH"><h2 id="rH"></h2><p>This changes only this section. You can undo it right after.</p>
+  <div class="stack"><button id="rTicks"><b>Clear ticks only</b><small>Keeps your added and edited items.</small></button>
+  <button id="rFull" class="bad"><b>Restore the original list</b><small>Removes your added items, edits and ticks in this section.</small></button>
+  <div class="end"><button data-close>Cancel</button></div></div></dialog>
+<dialog id="dImp" aria-labelledby="iH"><h2 id="iH">Import JSON backup</h2><p>This replaces the whole list, all 5 sections, with the backup.</p>
+  <label>Choose the backup file<input type="file" id="iFile" accept=".json,application/json,text/plain"></label>
+  <label>Or paste the backup text<textarea id="iText" rows="4" spellcheck="false"></textarea></label>
+  <p id="iMsg" class="warn" role="alert" hidden></p>
+  <div class="end"><button data-close>Cancel</button><button id="iGo" class="main">Replace my list</button></div></dialog>
+<dialog id="dExp" aria-labelledby="xH"><h2 id="xH">Copy your backup</h2><p>The file download isn't available here. Copy this text and keep it somewhere safe; Import JSON accepts it pasted.</p>
+  <label>Backup text<textarea id="xText" rows="8" readonly></textarea></label>
+  <div class="end"><button data-close>Close</button><button id="xCopy" class="main">Copy</button></div></dialog>
+
+<script>
+{
+const TABS=["1. Field & Agronomy (My Personal Checklist)","2. Tech, GIS & Data (My Personal Checklist)","3. Projects, Reports & Donors (My Personal Checklist)","4. Thinking & People (My Personal Checklist)","5. Master's Research & Portfolio Ideas (20 Cross-Pillar Drafts)"];
+// Original dataset. Each row: [section index, category, title, [sublines]]
+const DATA=[
+[0, "1.1 Crops & Growth Stages", "Actually learn the BBCH growth stage scale", ["Grab free BBCH PDFs + FAO Crop Calendar and go over 3 crops: a cereal, a legume, and a veggie", "Goal: Make a simple 1-page cheat sheet I can pull up in the field"]],
+[0, "1.1 Crops & Growth Stages", "Keep a photo diary of a crop from seed to harvest", ["Take photos every 2 weeks in a local plot or garden with something for scale", "Goal: 12+ dated photos labeled with the exact stage so I don't forget them"]],
+[0, "1.2 Pests, Diseases & Stress", "Stop mixing up look-alike leaf problems", ["Use Plantix, IRRI Rice Doctor, or FAO guides to compare fungal spots, nutrient issues, bugs, and drought wilt", "Goal: A small chart showing 6 look-alike symptoms and how to tell them apart"]],
+[0, "1.2 Pests, Diseases & Stress", "Practice on 10 real plant issues in the field", ["Log the GPS spot, what I see, my best guess, and why it's NOT the other common cause", "Goal: A simple 10-row notebook log I can double-check later"]],
+[0, "1.3 Biodiversity & Traits", "Do a basic quadrat or transect walk", ["Follow free IUCN/FAO field guides to count weeds, local plants, and beneficial bugs along a line or square", "Goal: One clean count sheet with a quick summary of what I found"]],
+[0, "1.3 Biodiversity & Traits", "Score plants properly using standard descriptors", ["Use AVRDC / Bioversity descriptor lists and stick to the exact codes (no guessing ranges)", "Goal: One clean data sheet + code guide with zero wrong entries"]],
+[0, "1.4 Mobile Surveys (KoboToolbox)", "Build my own offline KoboToolbox form", ["Use the free KoboToolbox Academy to learn skip logic, required fields, GPS accuracy, and photo uploads", "Goal: One working .xlsx form + 5 test surveys saved offline on my phone"]],
+[0, "1.5 Fair Sampling", "Know how to pick plots fairly (even small ones)", ["Read basic FAO sampling guides on random vs. stratified sampling and how to handle border plants honestly", "Goal: A 1-page note explaining how I'd sample a real site and what limitations exist"]],
+[0, "1.6 Talking to Farmers", "Ask fair questions and get real consent (FPIC)", ["Check FAO FPIC guides so I know how to ask neutral questions and tell farmers they can say no anytime", "Goal: A short English/local interview guide + 5-line consent script"]],
+[1, "2.1 GIS Mapping (QGIS / ArcMap)", "Make clean maps without messing up projections", ["Work through the free QGIS Training Manual (docs.qgis.org) for UTM/CRS, table joins, and print layouts", "Goal: Export 1 really neat PDF/PNG map with legend, scale bar, north arrow, and credit"]],
+[1, "2.2 Satellite & Earth Engine", "Pull Sentinel-2 greenness (NDVI) charts in Earth Engine", ["Follow Google Earth Engine's free beginner tutorials to mask clouds and check NDVI/NDWI over a season", "Goal: One 12-month NDVI graph matched up with 3 real spots on the ground"]],
+[1, "2.3 Stats & Diversity (R / Excel)", "Keep one clean R script I can reuse anytime", ["Use R for Data Science (r4ds.had.co.nz) + vegan/FactoMineR docs for ANOVA, Shannon/Simpson diversity, and PCA", "Goal: A well-commented script that turns a raw CSV into clean tables and plots"]],
+[1, "2.4 Cleaning Messy Data", "Catch bad numbers before running any analysis", ["Use Data Carpentry ecology lessons to check duplicates, blanks, typos, and weird GPS points—never overwrite raw files", "Goal: Turn one messy CSV into a clean CSV plus a simple change log"]],
+[1, "2.5 Better Charts & Visuals", "Make charts people understand in 5 seconds", ["Check Storytelling with Data guides for simple colors, direct labels, and titles that actually tell the takeaway", "Goal: Take 2 ugly, cluttered charts and redo them cleanly"]],
+[1, "2.6 Using AI Safely & Privacy", "Double-check AI and protect farmer info", ["Always test AI formulas/citations myself, swap farmer names for IDs (like F001), and back up files properly", "Goal: A short personal rule sheet + one anonymized sample dataset"]],
+[2, "3.1 MEAL & LogFrames", "Understand how to prove a project worked", ["Browse BetterEvaluation or FAO MEAL guides for Theory of Change, LogFrames, SMART indicators, and baselines", "Goal: Sketch a 1-page LogFrame for a sample farming project"]],
+[2, "3.2 Fairness & Safeguards (GESI)", "Make sure projects don't leave anyone out", ["Skim the IASC Gender Handbook or basic Do-No-Harm notes to track gender/age respectfully and spot risks", "Goal: Add a short fairness & safety check to one of my mock surveys"]],
+[2, "3.3 Writing Short Reports", "Write briefs that busy bosses actually read", ["Look at CGIAR/IFPRI policy brief examples—short sentences, clear problem, real evidence, next steps", "Goal: Write one 1-page summary + one short 4-page field report"]],
+[2, "3.4 Pitching Ideas & Proposals", "Turn field data into a fundable concept note", ["Check real templates from GEF, FAO TCP, or Adaptation Fund calls to see what they ask for", "Goal: Draft a 2-page concept note with a simple timeline and risk list"]],
+[2, "3.5 Budgets & Donor Priorities", "Know the project cycle and realistic field costs", ["Take a free course on FAO elearning Academy (elearning.fao.org) and learn the 6 project cycle steps", "Goal: Build a realistic 10–15 line budget for a 5-day field survey"]],
+[3, "4.1 Explaining Things Simply", "Switch smoothly between technical English and everyday language", ["Practice explaining words like NDVI or agrobiodiversity so a farmer gets it in 1 sentence", "Goal: A small glossary of 10 terms + one 3-minute voice note explaining a finding"]],
+[3, "4.2 Thinking Clearly", "Question claims and see the bigger picture", ["Once a week, ask what might be missing in a chart/AI answer and trace how weather, pests, and markets connect", "Goal: Keep a casual weekly note log + sketch 1 cause-and-effect map"]],
+[3, "4.3 Field Days & Teamwork", "Stay organized in the field and keep everyone aligned", ["Always prep offline maps, a power bank, paper backups, and a quick check-in plan before heading out", "Goal: Save one reusable Field Day list + practice 5-bullet meeting recaps"]],
+[4, "5.1 Satellite, AI & Ground-Truth Audits", "Multi-sensor drought alerts vs. farmer yield & labor reality", ["What it does: Compares satellite drought warnings against actual crop stress, harvest losses, and household labor shifts on the ground. Shows planners where alerts miss real hardship so relief goes to the right farms.", "Mix: NDVI/NDWI + stress diagnosis + Kobo/FPIC + GESI & cost shocks", "Proof: Error map + household shock brief for local planners"]],
+[4, "5.1 Satellite, AI & Ground-Truth Audits", "Edge-effect & border-bias audit in smallholder monitoring", ["What it does: Measures how much tiny plots, irregular shapes, and border rows skew diversity and yield numbers in NGO/government surveys. Delivers a practical correction rule so reports stay honest without blowing up budgets.", "Mix: Sampling theory + GIS parcel geometry + R bias correction + MEAL", "Proof: Correction protocol + sensitivity table for NGO reporting"]],
+[4, "5.1 Satellite, AI & Ground-Truth Audits", "Stress-testing leaf-disease AI apps across seasons & microclimates", ["What it does: Tests where phone plant-doctor apps get fooled by mixed infections, nutrient mimicry, lighting, or local landraces. Builds a human-review workflow so farmers don't buy the wrong sprays.", "Mix: Pathology + GPS photos + AI audit + FPIC/ethics", "Proof: Confusion matrix by syndrome + safe human-triage SOP"]],
+[4, "5.1 Satellite, AI & Ground-Truth Audits", "Low-cost MRV proxies vs. verification cost in regenerative programs", ["What it does: Checks whether cheap remote-sensing and field proxies actually match real soil/residue gains on diversified farms. Helps donors see where verification costs break a climate or carbon project.", "Mix: Field indicators + RS proxies + MEAL/safeguards + unit costing", "Proof: Cost-vs-accuracy curve + donor feasibility memo"]],
+[4, "5.2 Agrobiodiversity, Soils & Buffers", "Landrace persistence vs. market lock-in under compound shocks", ["What it does: Tracks which traditional crop varieties survive erratic weather and price spikes, and how seed networks or local rules help or hurt them. Guides municipalities on protecting living genetic diversity.", "Mix: Descriptors + climate GIS + seed-network KIIs + policy rules", "Proof: Persistence map + municipal seed-procurement brief"]],
+[4, "5.2 Agrobiodiversity, Soils & Buffers", "Field-margin buffers: pollinator spillover vs. pest/weed trade-offs", ["What it does: Weighs the pollination and erosion benefits of planted field borders against any extra weeds or pests they harbor. Gives clear width and plant-mix thresholds for eco-agriculture.", "Mix: Transects + landscape GIS + R ordination + safeguards", "Proof: Width/composition guide with explicit risk thresholds"]],
+[4, "5.2 Agrobiodiversity, Soils & Buffers", "Scaling circular bio-inputs past feedstock, QA & labor traps", ["What it does: Pinpoints why organic/bio-input pilots stall when moving to municipal scale—seasonal waste supply, batch quality, hauling costs, or farmer trust. Turns a good lab/compost idea into an investable operations plan.", "Mix: Agronomic QA/QC + logistics GIS + feasibility math + FPIC", "Proof: Unit-economics model + pilot-to-scale risk register"]],
+[4, "5.3 MEAL, Water Equity & Governance", "Quasi-experimental MEAL audit of climate advisory adoption", ["What it does: Separates farmers who merely *receive* weather/crop alerts from those who actually change practices and profit. Calculates the real cost per verified behavior change so NGOs stop funding ignored advisories.", "Mix: Theory of Change + Kobo/FPIC + causal R models + facilitation", "Proof: Cost-per-behavior-change note + redesign recommendations"]],
+[4, "5.3 MEAL, Water Equity & Governance", "Water-equity & conflict mapping in irrigation transitions", ["What it does: Maps how new drip, solar, or micro-irrigation schemes shift dry-season water access and disputes across castes, genders, and tenure groups. Helps agencies design fair water-sharing and grievance rules.", "Mix: Hydro/land GIS + FGDs/KIIs + GESI/Do-No-Harm safeguards", "Proof: Flow-equity map + grievance/allocation checklist"]],
+[4, "5.3 MEAL, Water Equity & Governance", "Auditable MEAL architecture linking field logs, RS & budgets", ["What it does: Connects routine extension notes, satellite anomalies, FPIC feedback, and spending into one annual review system. Makes local climate plans auditable for both communities and international donors.", "Mix: PCM/LogFrames + QA/QC rules + facilitation + donor alignment", "Proof: Reference MEAL manual + mock annual review pack"]],
+[4, "5.4 Practical 1-Year Field & Civic Pilots", "Ward-level crop calendar & sowing-window audit with farmers", ["What it does: Compares official district crop calendars against actual sowing, weeding, and harvest dates collected from 30–50 farmers across elevations. Gives municipalities and NGOs an updated, realistic planting guide before the next season.", "Mix: Phenology basics + Kobo/FPIC interviews + simple Excel/R summary", "Proof: 1-page ward planting calendar + short note for local agri-offices"]],
+[4, "5.4 Practical 1-Year Field & Civic Pilots", "Post-harvest loss hotspot & storage-gap mapping", ["What it does: Tracks where vegetables, grains, or legumes spoil most—on the farm, in transit, or at local collection centers—and why (moisture, heat, crates, delays). Helps cooperatives and NGOs target cheap fixes like shade nets or better scheduling.", "Mix: Simple field logs + route/market GIS + unit-cost comparison", "Proof: Loss-stage bar chart + low-cost storage checklist for co-ops"]],
+[4, "5.4 Practical 1-Year Field & Civic Pilots", "Local input-dealer & agro-vet advisory quality check", ["What it does: Audits common fertilizer, seed, and pesticide recommendations farmers receive alongside basic label/dosage clarity and cost trade-offs. Helps extension teams spot training gaps and protect smallholders from overspending.", "Mix: Agronomic basics + structured checklists + farmer follow-ups + ethics", "Proof: Anonymous summary table + farmer buying-check sheet"]],
+[4, "5.4 Practical 1-Year Field & Civic Pilots", "Baseline-to-midline MEAL starter kit for a small NGO pilot", ["What it does: Takes one active local farming or composting pilot, sets 4–5 simple indicators, cleans its existing spreadsheet, and checks what actually improved after one season. Shows NGOs you can run practical monitoring without expensive software.", "Mix: LogFrame basics + data QA/QC + GESI counts + short donor update", "Proof: Cleaned tracker workbook + 2-page pilot progress brief"]],
+[4, "5.4 Practical 1-Year Field & Civic Pilots", "Fallow-land & terrace-abandonment inventory for municipal planning", ["What it does: Pairs quick QGIS/satellite visual checks with a handful of village interviews to separate temporarily rested terraces from permanently abandoned ones. Helps local governments decide where leasing, fodder, or tree-planting actually makes sense.", "Mix: Basic GIS layers + ground-truth photos + community interviews", "Proof: Ward fallow map + 3 practical land-use options"]],
+[4, "5.5 Low-Budget Problem-to-Solution Video Labs", "Micro-dosing & root-zone placement vs. broadcast fertilizer waste", ["What it does: Measures how much fertilizer is wasted or washed off on sloped/small plots and tests cheap, calibrated root-zone application (like bottle/cup dosing or targeted banding) against standard broadcasting. Turns the before/after plant growth and rupee savings into a clear field-demo video.", "Mix: Agronomic trial + cost/kg math + Kobo/FPIC check + short video log", "Proof: Cost-per-plot comparison sheet + 60–90s before/after video"]],
+[4, "5.5 Low-Budget Problem-to-Solution Video Labs", "DIY moisture & mulch hacks to stretch dry-spell survival", ["What it does: Identifies the exact dry-spell stages where young crops fail and tests ultra-cheap fixes—straw/crop-residue mulching, shade cloth, or clay-pot/wick watering—using paired control beds. Shows farmers and NGOs exact survival days per rupee spent.", "Mix: Stress scoring + GIS slope/aspect tag + simple stats + video diary", "Proof: Survival-day chart + 1-page low-cost watering guide + video"]],
+[4, "5.5 Low-Budget Problem-to-Solution Video Labs", "Botanical & trap-based pest triage before spraying chemicals", ["What it does: Documents early pest outbreaks and compares cheap, non-chemical triage—sticky/color traps, sanitation pruning, or fermented botanical extracts—against delayed action on small plots. Gives farmers a visual decision rule and cuts unnecessary spray bills.", "Mix: Pest ID + count logs + FPIC/safety notes + R/Excel trend + video", "Proof: Action-threshold card + visual symptom-to-fix video series"]],
+[4, "5.5 Low-Budget Problem-to-Solution Video Labs", "Fixing post-harvest bruising & moisture with scrap/local liners", ["What it does: Pinpoints where crates, sacks, or transport bumps bruise tomatoes, greens, or beans and tests cheap fixes like ventilated liners, layering pads, or harvest-hour shifts. Proves marketable-grade retention in rupees for co-ops and traders.", "Mix: Grade-loss logs + route timing + MEAL indicator + video audit", "Proof: Before/after reject-rate table + co-op packing demo video"]],
+[4, "5.5 Low-Budget Problem-to-Solution Video Labs", "Turning farm/market organics into verified, low-cost compost/extracts", ["What it does: Tracks common batch failures—smell, slow breakdown, weeds, or inconsistent liquid runoff—and tests low-cost aeration, turning schedules, and simple QA checks using everyday materials. Packages the real lessons into an honest, repeatable video playbook.", "Mix: QA/QC checks + batch cost log + farmer trust survey + video log", "Proof: Batch-failure checklist + rupee-cost breakdown + tutorial video"]]
+];
+
+const KEY='ingo_tracker_v2',UI='ingo_tracker_ui',$=i=>document.getElementById(i);
+const count={};
+// item: id, t section index, c category, title, s sublines, d ticked, o order, u last change (0 = untouched), x deleted
+const seed=DATA.map(([t,c,title,s],o)=>({id:`s${t+1}-${count[t]=(count[t]||0)+1}`,t,c,title,s,d:false,o,u:0}));
+let items=new Map(seed.map(i=>[i.id,i]));
+let ui={tab:0,mode:'light',hide:false,shut:{}},q='',cat='';
+try{Object.assign(ui,JSON.parse(localStorage.getItem(UI)||'{}'))}catch(e){}
+if(!TABS[ui.tab])ui.tab=0;
+const saveUi=()=>{try{localStorage.setItem(UI,JSON.stringify(ui))}catch(e){}};
+const live=()=>[...items.values()].filter(i=>!i.x).sort((a,b)=>a.o-b.o);
+const inTab=t=>live().filter(i=>i.t===t);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+
+/* ---------- saving: localStorage + IndexedDB + window.storage + private cloud copy ---------- */
+const clean=i=>i&&typeof i.id==='string'&&TABS[i.t]&&typeof i.title==='string'&&typeof i.c==='string'&&Array.isArray(i.s)&&Number.isFinite(i.u)
+  ?{id:i.id,t:i.t,c:i.c,title:i.title,s:i.s.map(String),d:!!i.d,o:Number(i.o)||0,u:i.u,...(i.x?{x:true}:{})}:null;
+// The newest change to each item wins, so an old copy can never undo a newer tick.
+function merge(list){let ch=false;for(const r of Array.isArray(list)?list:[]){const i=clean(r);if(!i)continue;const m=items.get(i.id);if(i.u>(m?m.u:0)){items.set(i.id,i);ch=true}}return ch}
+const pack=()=>JSON.stringify({version:2,items:[...items.values()]});
+const unpack=s=>{try{return JSON.parse(s).items}catch(e){return[]}};
+const idb=new Promise(ok=>{try{const r=indexedDB.open(KEY,1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=r.onblocked=()=>ok(null)}catch(e){ok(null)}});
+const idbDo=(mode,f)=>idb.then(d=>d?new Promise(ok=>{try{const tx=d.transaction('kv',mode),r=f(tx.objectStore('kv'));tx.oncomplete=()=>ok({v:r.result});tx.onerror=tx.onabort=()=>ok(null)}catch(e){ok(null)}}):null);
+const badge=(t,err)=>{$('badge').textContent=t;$('badge').classList.toggle('err',!!err)};
+let run=0;
+async function persist(){
+  const n=++run,s=pack();badge('Saving…');
+  let a=false;try{localStorage.setItem(KEY,s);a=true}catch(e){}
+  const b=!!await idbDo('readwrite',o=>o.put(s,KEY));
+  try{if(window.storage)Promise.resolve(window.storage.set(KEY,s,false)).catch(()=>{})}catch(e){}
+  pump();
+  if(n===run){saved=a||b;status()}
+}
+let saved=true,cloud=null,cloudState='off',dirty=new Set(),pumping=false;
+function status(){
+  if(cloudState==='on')badge(dirty.size?'Syncing…':'Saved');
+  else saved?badge('Saved'):badge('Not saved, export a backup',1);
+}
+async function pump(){
+  if(pumping||cloudState!=='on')return;pumping=true;
+  while(dirty.size&&cloudState==='on'){
+    const id=dirty.values().next().value;dirty.delete(id);
+    let tries=0;
+    for(;;){
+      try{await cloud.doc(id).set({...items.get(id)});break}
+      catch(e){if(++tries<4&&['unavailable','resource_exhausted'].includes(e&&e.code))await new Promise(r=>setTimeout(r,800*tries+Math.random()*600));else{cloudState='off';break}}
+    }
+  }
+  pumping=false;status();
+}
+async function startCloud(){
+  try{
+    if(!window.claude?.use)return;
+    const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    const id=user&&await user.id();if(!db||!id)return;
+    cloud=db.collection('data/users/'+id);
+    cloud.onSnapshot(s=>{
+      const remote=new Map(s.docs.map(d=>[d.id,d.data()]));
+      if(merge([...remote.values()])){render();persist()}
+      if(s.metadata.fromCache)return;
+      if(cloudState!=='on'){cloudState='on';for(const i of items.values())if(i.u>(remote.get(i.id)?.u||0))dirty.add(i.id);pump()}
+    },()=>{cloudState='off';status()});
+  }catch(e){}
+}
+// Every change goes through here.
+function change(list,msg){
+  const before=list.map(i=>items.get(i.id)||{...i,x:true});
+  for(const i of list){const old=items.get(i.id);const n={...i,u:Math.max(Date.now(),(old?old.u:0)+1)};if(!n.x)delete n.x;items.set(n.id,n);dirty.add(n.id)}
+  render();persist();
+  if(msg)toast(msg,()=>{change(before);toast('Undone')});
+}
+let tt;
+function toast(msg,undo){const t=$('toast'),b=t.lastElementChild;t.firstElementChild.textContent=msg;b.hidden=!undo;b.onclick=undo||null;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?9000:3500)}
+
+/* ---------- drawing ---------- */
+const hl=s=>{if(!q)return esc(s);const l=s.toLowerCase(),k=q.toLowerCase();let o='',p=0,i;while((i=l.indexOf(k,p))>=0){o+=esc(s.slice(p,i))+'<mark>'+esc(s.slice(i,i+k.length))+'</mark>';p=i+k.length}return o+esc(s.slice(p))};
+const LINK=/((?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:org|com|net|edu|int|nz|np|io)\b(?:\/[^\s)]*)?)/i;
+const rich=s=>s.split(/\*([^*]+)\*/).map((p,i)=>i%2?`<em>${hl(p)}</em>`:p.split(LINK).map((x,j)=>j%2?`<a href="${esc(/^http/i.test(x)?x:'https://'+x)}" target="_blank" rel="noopener">${hl(x)}</a>`:hl(x)).join('')).join('');
+const sub=s=>{const m=s.match(/^(Goal|What it does|Mix|Proof):/);return m?`<p><b>${hl(m[0])}</b>${rich(s.slice(m[0].length))}</p>`:`<p>${rich(s)}</p>`};
+const hit=i=>{if(!q)return true;const t=[i.title,i.c,...i.s].join('\n');return(t+'\n'+t.replace(/\*/g,'')).toLowerCase().includes(q.toLowerCase())};
+const pct=(a,b)=>b?Math.round(a/b*100):0,nDone=l=>l.filter(i=>i.d).length;
+const cats=l=>[...new Set(l.map(i=>i.c))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+const short=t=>TABS[t].replace(/ \(.*/,'');
+const ARROW='<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const card=i=>{const open=!!q||!ui.shut[i.id],id=esc(i.id);return`<li class="${i.d?'done':''}" data-id="${id}"><label><input type="checkbox" id="c-${id}" ${i.d?'checked':''} aria-label="${esc(i.title)}"></label><div><button class="t" id="t-${id}" aria-expanded="${open}"><span>${rich(i.title).replace(/<\/?a\b[^>]*>/g,'')}</span>${ARROW}</button>${open?`<div class="sub">${i.s.map(sub).join('')}<div class="ed"><button data-a="edit">Edit or move</button><button data-a="del" class="bad">Delete</button></div></div>`:''}</div></li>`};
+function render(){
+  const all=live(),mine=all.filter(i=>i.t===ui.tab),d=nDone(all),md=nDone(mine),foc=document.activeElement?.id;
+  $('all').innerHTML=`<span>${d} of ${all.length} done</span><b>${pct(d,all.length)}%</b>`;
+  $('bar').innerHTML=TABS.map((_,t)=>{const l=all.filter(i=>i.t===t);return`<i style="flex:${l.length||.3}"><b style="width:${pct(nDone(l),l.length)}%"></b></i>`}).join('');
+  const sl=$('tabs').scrollLeft;
+  $('tabs').innerHTML=TABS.map((_,t)=>{const l=all.filter(i=>i.t===t);return`<button id="tab-${t}" data-t="${t}" aria-current="${t===ui.tab}">${esc(short(t))}<small>${q?l.filter(hit).length+' found':nDone(l)+'/'+l.length}</small></button>`}).join('');
+  $('tabs').scrollLeft=sl;
+  $('name').textContent=TABS[ui.tab];
+  $('cnt').textContent=`${md} of ${mine.length} done`;
+  $('prog').firstElementChild.style.width=pct(md,mine.length)+'%';$('prog').setAttribute('aria-valuenow',pct(md,mine.length));$('prog').setAttribute('aria-label',short(ui.tab)+' progress');
+  const cs=cats(mine);if(cat&&!cs.includes(cat))cat='';
+  const cl=$('chips').scrollLeft;
+  $('chips').innerHTML=['',...cs].map((c,n)=>`<button id="chip-${n}" data-c="${esc(c)}" aria-pressed="${c===cat}">${c?esc(c):'All categories'}</button>`).join('');
+  $('chips').scrollLeft=cl;
+  const allShut=mine.length&&mine.every(i=>ui.shut[i.id]);
+  $('fold').textContent=allShut?'Show all sublines':'Hide all sublines';$('fold').hidden=!!q;
+  $('hide').textContent=ui.hide?'Show done items':'Hide done items';
+  const shown=mine.filter(i=>(!cat||i.c===cat)&&hit(i)&&!(ui.hide&&i.d));
+  let h=cats(shown).map(c=>{const g=mine.filter(i=>i.c===c);return`<h3>${hl(c)}<span>${nDone(g)}/${g.length}</span></h3><ul>${shown.filter(i=>i.c===c).map(card).join('')}</ul>`}).join('');
+  if(!h){
+    const other=q?TABS.map((_,t)=>[t,all.filter(i=>i.t===t&&hit(i)).length]).filter(([t,n])=>n&&t!==ui.tab):[];
+    h=`<div class="none"><p>${q?'Nothing here matches “'+esc(q)+'”'+(cat||ui.hide?' with the current filters.':'.'):mine.length?'Nothing to show with the current filters.':'This section is empty. Tap + to add an item.'}</p>${other.map(([t,n])=>`<button data-t="${t}">${esc(short(t))}: ${n} found</button>`).join('')}${q||cat||ui.hide?'<button data-clear>Clear search and filters</button>':''}</div>`;
+  }
+  $('list').innerHTML=h;
+  if(foc&&document.activeElement===document.body)$(foc)?.focus({preventScroll:true});
+}
+const showTab=()=>{const b=$('tab-'+ui.tab),n=$('tabs');n.scrollLeft=b.offsetLeft-n.offsetLeft-(n.clientWidth-b.offsetWidth)/2};
+function go(t){ui.tab=t;cat='';saveUi();render();$('chips').scrollLeft=0;scrollTo(0,0);showTab()}
+const setMode=()=>{document.documentElement.dataset.mode=ui.mode;$('mode').setAttribute('aria-pressed',ui.mode==='dark')};
+
+/* ---------- controls ---------- */
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)go(+b.dataset.t)};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.c;render()}};
+$('q').oninput=e=>{q=e.target.value.trim();render()};
+$('fold').onclick=()=>{const m=inTab(ui.tab),shut=m.every(i=>ui.shut[i.id]);for(const i of m)shut?delete ui.shut[i.id]:ui.shut[i.id]=1;saveUi();render()};
+$('hide').onclick=()=>{ui.hide=!ui.hide;saveUi();render()};
+$('mode').onclick=()=>{ui.mode=ui.mode==='dark'?'light':'dark';saveUi();setMode()};
+$('list').onchange=e=>{const i=items.get(e.target.closest('li')?.dataset.id);if(i)change([{...i,d:e.target.checked}])};
+$('list').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.t)return go(+b.dataset.t);
+  if('clear'in b.dataset){q=cat='';$('q').value='';ui.hide=false;saveUi();return render()}
+  const i=items.get(b.closest('li')?.dataset.id);if(!i)return;
+  if(b.dataset.a==='edit')openEdit(i);
+  else if(b.dataset.a==='del')change([{...i,x:true}],'Item deleted');
+  else if(!q){ui.shut[i.id]?delete ui.shut[i.id]:ui.shut[i.id]=1;saveUi();render()}
+};
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))e.target.closest('dialog').close()});
+
+/* add / edit */
+let editing=null;
+const fillCats=(t,sel)=>{const cs=cats(inTab(t));$('eCat').innerHTML=cs.map(c=>`<option>${esc(c)}</option>`).join('')+'<option value="">New category…</option>';$('eCat').value=cs.includes(sel)?sel:cs[0]||'';newCat()};
+const newCat=()=>{$('eNewL').hidden=$('eCat').value!==''};
+function openEdit(i,dr){
+  editing=i?i.id:null;$('eH').textContent=i?'Edit item':'Add Item';
+  $('eTab').innerHTML=TABS.map((_,t)=>`<option value="${t}">${esc(short(t))}</option>`).join('');
+  const v=dr||{title:i?i.title:'',t:i?i.t:ui.tab,c:i?i.c:cat,subs:i?i.s.join('\n'):'',nw:''};
+  $('eTab').value=v.t;fillCats(+v.t,v.c);if(dr&&v.c===''){$('eCat').value='';newCat()}
+  $('eTitle').value=v.title;$('eSubs').value=v.subs;$('eNew').value=v.nw;$('eWarn').hidden=true;$('dEdit').showModal();
+}
+$('add').onclick=()=>openEdit(null);
+$('eTab').onchange=()=>{const was=$('eCat').value||editing&&items.get(editing).c;fillCats(+$('eTab').value,was)};
+$('eCat').onchange=()=>{newCat();if(!$('eNewL').hidden)$('eNew').focus()};
+$('fEdit').onsubmit=e=>{
+  e.preventDefault();
+  const title=$('eTitle').value.replace(/\s*\n\s*/g,' ').trim(),c=($('eCat').value||$('eNew').value).trim(),t=+$('eTab').value;
+  if(!title||!c){$('eWarn').textContent=title?'Give the new category a name.':'Give the item a title.';$('eWarn').hidden=false;$(title?'eNew':'eTitle').focus();return}
+  const s=$('eSubs').value.split('\n').map(x=>x.trim()).filter(Boolean),old=editing&&items.get(editing);
+  const moved=old&&old.t!==t;
+  const i=old?{...old,title,c,t,s}:{id:'n-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),t,c,title,s,d:false,o:Math.max(0,...[...items.values()].map(x=>x.o))+1};
+  delete i.x;$('dEdit').close();
+  if(!old){q=cat='';$('q').value='';if(t!==ui.tab)go(t)}
+  change([i],old?(moved?'Moved to '+short(t):'Item updated'):'Item added');
+  if(!old)$('t-'+i.id)?.scrollIntoView({block:'center'});
+};
+
+/* reset */
+$('rst').onclick=()=>{$('rH').textContent='Reset '+short(ui.tab)+'?';$('dReset').showModal()};
+$('rTicks').onclick=()=>{$('dReset').close();const l=inTab(ui.tab).filter(i=>i.d).map(i=>({...i,d:false}));l.length?change(l,'Ticks cleared'):toast('No ticks to clear')};
+$('rFull').onclick=()=>{
+  $('dReset').close();const t=ui.tab,l=[],of=new Map(seed.map(s=>[s.id,s]));
+  for(const s of seed)if(s.t===t)l.push({...s});
+  for(const i of inTab(t)){const s=of.get(i.id);if(!s)l.push({...i,x:true});else if(s.t!==t)l.push({...i,t:s.t,c:s.c})}
+  change(l,'Original list restored');
+};
+
+/* backup */
+const backup=()=>JSON.stringify({app:"INGO & Master's Tracker",key:KEY,version:2,exportedAt:new Date().toISOString(),items:live().map(i=>({id:i.id,section:TABS[i.t],category:i.c,title:i.title,sublines:i.s,done:i.d}))},null,2);
+let dl;if(window.claude?.use)claude.use('downloads').then(d=>dl=d).catch(()=>{});
+$('exp').onclick=async()=>{
+  const data=backup(),n=new Date(),filename=`ingo-tracker-backup-${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}.json`;
+  if(dl)try{await dl.save({filename,data});return toast('Backup downloaded')}catch(e){if(e&&e.code==='declined')return;if(e&&e.code==='rate_limited')return toast('A download is already waiting. Try again in a moment.')}
+  else if(!window.claude?.use&&self===top){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);return toast('Backup downloaded')}
+  $('xText').value=data;$('dExp').showModal();
+};
+$('xCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('xText').value);toast('Backup copied');$('dExp').close()}catch(e){$('xText').focus();$('xText').select()}};
+$('imp').onclick=()=>{$('iFile').value='';$('iText').value='';$('iMsg').hidden=true;$('dImp').showModal()};
+function readBackup(txt){
+  const l=JSON.parse(txt).items;if(!Array.isArray(l)||!l.length)throw 0;const seen=new Set();
+  return l.map((r,n)=>{
+    const t=typeof r.section==='string'?TABS.findIndex(x=>x===r.section):r.t;
+    const title=r.title,c=r.category??r.c,s=r.sublines??r.s??[];
+    if(!TABS[t]||typeof title!=='string'||!title||typeof c!=='string'||!c||!Array.isArray(s))throw 0;
+    let id=/^[\w-]{1,60}$/.test(r.id)&&!seen.has(r.id)?r.id:'n-'+Date.now().toString(36)+n;seen.add(id);
+    return{id,t,c,title,s:s.map(String),d:!!(r.done??r.d),o:n,...(r.x?{x:true}:{})};
+  });
+}
+$('iGo').onclick=async()=>{
+  const f=$('iFile').files[0];
+  try{
+    const l=readBackup(f?await f.text():$('iText').value),ids=new Set(l.map(i=>i.id));
+    for(const i of items.values())if(!i.x&&!ids.has(i.id))l.push({...i,x:true});
+    const k=l.filter(i=>!i.x);$('dImp').close();change(l,`Imported ${k.length} items, ${nDone(k)} ticked`);
+  }catch(e){$('iMsg').textContent=f||$('iText').value.trim()?"That isn't a backup from this tracker. Nothing was changed.":'Choose a file or paste the backup text first.';$('iMsg').hidden=false}
+};
+
+/* ---------- start ---------- */
+try{merge(unpack(localStorage.getItem(KEY)))}catch(e){}
+setMode();render();showTab();
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue&&merge(unpack(e.newValue)))render()});
+(async()=>{
+  const r=await idbDo('readonly',o=>o.get(KEY));let ch=merge(unpack(r&&r.v));
+  try{if(window.storage){const w=await window.storage.get(KEY,false);ch=merge(unpack(w&&w.value))||ch}}catch(e){}
+  if(ch)render();await persist();startCloud();
+})();
+// A new version of the page reloads it: put a half-written item back.
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>$('dEdit').open?{draft:{id:editing,title:$('eTitle').value,t:+$('eTab').value,c:$('eCat').value,nw:$('eNew').value,subs:$('eSubs').value}}:{});
+hot?.ready?.(s=>{const d=s&&s.draft;if(d&&!$('dEdit').open)openEdit(d.id?items.get(d.id):null,d)});
+}
+</script>
+</body>
+</html>
